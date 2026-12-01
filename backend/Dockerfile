@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Stage 1: build the virtualenv once.
-FROM python:3.12-slim AS deps
+FROM python:3.15-slim AS deps
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN python -m venv /opt/venv
 COPY requirements.txt .
@@ -18,7 +18,7 @@ COPY tests ./tests
 CMD ["/opt/venv/bin/python", "-m", "pytest", "-q"]
 
 # Stage 3: small runtime image. No pip, no build tools, no tests, non-root user.
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 DATABASE_URL=sqlite:////data/app.db
 RUN useradd --system --uid 10001 --home-dir /srv app && mkdir /data && chown app /data
 COPY --from=deps /opt/venv /opt/venv
